@@ -2,6 +2,7 @@
 
 from exceptions.custom_exceptions import (
     DataStorageError,
+    ECommerceError,
     InsufficientStockError,
     InvalidProductError,
     PaymentFailedError,
@@ -9,6 +10,7 @@ from exceptions.custom_exceptions import (
 
 __all__ = [
     "DataStorageError",
+    "ECommerceError",
     "InsufficientStockError",
     "InvalidProductError",
     "PaymentFailedError",

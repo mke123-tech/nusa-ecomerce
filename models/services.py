@@ -5,8 +5,6 @@ misalnya menambah produk, membuat pesanan, dan memproses pembayaran.
 Route Flask (main.py) cukup memanggil metode-metode di file ini.
 """
 
-import logging
-
 from exceptions.custom_exceptions import (
     DataStorageError,
     InsufficientStockError,
@@ -16,8 +14,6 @@ from exceptions.custom_exceptions import (
 from models.base import PaymentGateway
 from models.domain import CreditCardPayment, Customer, EWalletPayment, Order, Product
 from storage.persistence import AppData, JsonStorage
-
-logger = logging.getLogger(__name__)
 
 
 def generate_id(prefix: str, existing_ids: list[str], width: int = 3) -> str:
@@ -214,6 +210,7 @@ class OrderService:
         self.app_data = app_data
         self.storage = storage
         self.payment_service = payment_service
+        self.last_checkout_status = ""
 
     # ---------------- Mengambil data pesanan ----------------
     def get_all_orders(self) -> list[Order]:
@@ -283,17 +280,15 @@ class OrderService:
             self.app_data.orders.append(order)
             self.storage.save_data(self.app_data)
             raise
-        except (InsufficientStockError, InvalidProductError, ValueError) as error:
+        except (InsufficientStockError, InvalidProductError, ValueError):
             # Stok kurang / data tidak valid: pesanan tidak dibuat.
-            logger.warning("Checkout dibatalkan: %s", error)
             raise
         else:
             # Pembayaran berhasil: barulah stok dikurangi dan data disimpan.
             self._complete_order(order, gateway)
             return order
         finally:
-            status = order.status if order is not None else "TIDAK DIBUAT"
-            logger.info("Proses checkout selesai dengan status: %s", status)
+            self.last_checkout_status = order.status if order is not None else "CANCELLED"
 
     def _complete_order(self, order: Order, gateway: PaymentGateway) -> None:
         """Menyelesaikan pesanan yang sudah dibayar.

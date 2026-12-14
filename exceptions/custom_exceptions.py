@@ -1,14 +1,22 @@
-"""Kumpulan Custom Exception untuk NusaCommerce.
+"""Kumpulan Custom Exception bertingkat untuk NusaCommerce.
 
 CUSTOM EXCEPTION
-Setiap kesalahan bisnis dibuat sebagai kelas sendiri (mewarisi Exception)
-agar penyebab kegagalan mudah dikenali dan ditangani secara terpisah
-pada blok try-except.
+ECommerceError merupakan kelas induk (mewarisi Exception). Seluruh
+kesalahan bisnis dan penyimpanan mewarisi ECommerceError sehingga bisa
+ditangani secara spesifik maupun secara umum pada blok try-except.
 """
 
 
-class InsufficientStockError(Exception):
-    """Dilempar ketika jumlah pembelian melebihi stok produk."""
+class ECommerceError(Exception):
+    """Kelas dasar untuk seluruh kesalahan khusus di NusaCommerce."""
+
+
+class InvalidProductError(ECommerceError):
+    """Dilempar ketika data produk tidak valid (misal harga/stok negatif)."""
+
+
+class InsufficientStockError(ECommerceError):
+    """Dilempar ketika jumlah pembelian melebihi stok produk yang tersedia."""
 
     def __init__(self, product_name: str, requested: int, available: int) -> None:
         self.product_name = product_name
@@ -21,13 +29,9 @@ class InsufficientStockError(Exception):
         super().__init__(message)
 
 
-class InvalidProductError(Exception):
-    """Dilempar ketika data produk tidak valid atau produk tidak ditemukan."""
-
-
-class PaymentFailedError(Exception):
+class PaymentFailedError(ECommerceError):
     """Dilempar ketika pembayaran simulasi ditolak oleh PaymentGateway."""
 
 
-class DataStorageError(Exception):
-    """Dilempar ketika proses membaca/menyimpan file JSON gagal."""
+class DataStorageError(ECommerceError):
+    """Dilempar ketika proses membaca atau menyimpan file JSON gagal."""
