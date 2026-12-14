@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+{% include "_stepper.html" %}
+
+<p class="back-link"><a href="{{ url_for('products') }}">&larr; Kembali ke Semua Produk</a></p>
+
+<section class="card detail-card">
+    <div class="detail-info">
+        <span class="category-pill">{{ product.category }}</span>
+        <h1>{{ product.name }}</h1>
+        <p class="detail-price">{{ product.price | rupiah }}</p>
+        <p class="detail-desc">{{ product.description or 'Produk berkualitas dari NusaCommerce.' }}</p>
+
+        <div class="stock-box">
+            <strong>Ketersediaan Stok:</strong>
+            {% if product.stock == 0 %}
+                <span class="badge badge-danger">Stok Habis</span>
+            {% elif product.stock < 5 %}
+                <span class="badge badge-warning">Tersisa {{ product.stock }} unit</span>
+            {% else %}
+                <span class="badge badge-success">Tersedia {{ product.stock }} unit</span>
+            {% endif %}
+            {% if in_cart > 0 %}
+                <p class="muted small-note">Saat ini sudah ada <strong>{{ in_cart }} unit</strong> produk ini di keranjang Anda.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-buy">
+        <h2>Tentukan Jumlah Pembelian</h2>
+        {% if product.stock > 0 %}
+        <form method="post" action="{{ url_for('cart_add') }}" class="form">
+            <input type="hidden" name="product_id" value="{{ product.product_id }}">
+            <label for="qty-detail">Jumlah yang ingin dibeli</label>
+            <div class="qty-picker">
+                <button type="button" class="btn btn-outline qty-btn" data-qty-minus aria-label="Kurangi jumlah">&minus;</button>
+                <input id="qty-detail" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" step="1"
+                       data-qty-field data-unit-price="{{ product.price }}" required>
+                <button type="button" class="btn btn-outline qty-btn" data-qty-plus aria-label="Tambah jumlah">+</button>
+            </div>
+            <p class="muted">Perkiraan harga: <strong data-detail-subtotal>{{ product.price | rupiah }}</strong></p>
+
+            <div class="actions">
+                <button type="submit" name="go_to" value="cart" class="btn btn-primary btn-full">
+                    Tambah ke Keranjang &amp; Lihat Keranjang
+                </button>
+                <button type="submit" name="go_to" value="stay" class="btn btn-outline btn-full">
+                    Tambah ke Keranjang &amp; Lanjut Belanja
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <div class="alert alert-error">
+            Maaf, stok produk ini sedang habis. Silakan pilih produk lain.
+        </div>
+        <a href="{{ url_for('products') }}" class="btn btn-primary btn-full">Pilih Produk Lain</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

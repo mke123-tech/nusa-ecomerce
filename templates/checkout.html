@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Proses Pembelian{% endblock %}
+
+{% block content %}
+{% include "_stepper.html" %}
+
+{% if step_mode == 'customer' %}
+<!-- ======================= LANGKAH 4: DATA PELANGGAN ======================= -->
+<div class="page-header">
+    <div>
+        <h1>Data Pelanggan</h1>
+        <p class="muted">Pilih akun pelanggan yang sudah terdaftar, atau isi formulir di samping jika Anda pelanggan baru.</p>
+    </div>
+</div>
+
+<div class="grid-2-equal">
+    <section class="card">
+        <h2>Sudah Pernah Berbelanja?</h2>
+        <p class="muted">Pilih nama Anda dari daftar pelanggan di bawah ini.</p>
+        {% if customers %}
+        <form method="post" action="{{ url_for('checkout_customer') }}" class="form">
+            <input type="hidden" name="mode" value="existing">
+            <label>Pilih Nama Pelanggan
+                <select name="customer_id" required>
+                    {% for customer in customers %}
+                        <option value="{{ customer.customer_id }}"
+                                {% if customer.customer_id == current_customer_id %}selected{% endif %}>
+                            {{ customer.name }} ({{ customer.email }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary btn-full">Lanjut ke Rincian Pembayaran &rarr;</button>
+            </div>
+        </form>
+        {% else %}
+        <p class="muted">Belum ada pelanggan terdaftar. Silakan daftar pada formulir di samping.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Pelanggan Baru</h2>
+        <p class="muted">Isi data singkat berikut agar pesanan Anda dapat dicatat.</p>
+        <form method="post" action="{{ url_for('checkout_customer') }}" class="form">
+            <input type="hidden" name="mode" value="new">
+            <label>Nama Lengkap
+                <input type="text" name="name" placeholder="Contoh: Andi Wijaya" required>
+            </label>
+            <label>Alamat Email
+                <input type="email" name="email" placeholder="Contoh: andi@email.com" required>
+            </label>
+            <label>Nomor HP <small>Opsional</small>
+                <input type="text" name="phone" placeholder="Contoh: 081234567890">
+            </label>
+            <div class="actions">
+                <button type="submit" class="btn btn-outline btn-full">Simpan Data &amp; Lanjut &rarr;</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<p class="back-link"><a href="{{ url_for('cart') }}">&larr; Kembali ke Keranjang</a></p>
+
+{% elif step_mode == 'review' %}
+<!-- ======================= LANGKAH 5: RINCIAN PEMBAYARAN ======================= -->
+<div class="page-header">
+    <div>
+        <h1>Periksa Rincian Pembayaran</h1>
+        <p class="muted">Pastikan data pelanggan, daftar barang, dan total pembayaran sudah sesuai.</p>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Daftar Barang Pesanan</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produk</th>
+                        <th>Harga Satuan</th>
+                        <th>Jumlah</th>
+                        <th>Total Harga</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.get_items() %}
+                    <tr>
+                        <td><strong>{{ item.product.name }}</strong></td>
+                        <td class="nowrap">{{ item.unit_price | rupiah }}</td>
+                        <td>{{ item.quantity }} unit</td>
+                        <td class="nowrap">{{ item.get_subtotal() | rupiah }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <aside class="card summary-card">
+        <h2>Ringkasan Pembayaran</h2>
+        <div class="info-box">
+            <p><strong>Pembeli:</strong> {{ order.customer.name }}</p>
+            <p><strong>Email:</strong> {{ order.customer.email }}</p>
+            {% if order.customer.phone %}
+                <p><strong>No. HP:</strong> {{ order.customer.phone }}</p>
+            {% endif %}
+        </div>
+
+        <dl class="totals">
+            <dt>Harga Barang</dt><dd>{{ order.calculate_subtotal() | rupiah }}</dd>
+            <dt>Pajak ({{ tax_percent }}%)</dt><dd>{{ order.get_tax() | rupiah }}</dd>
+            <dt class="grand">Total Pembayaran</dt><dd class="grand">{{ order.calculate_total() | rupiah }}</dd>
+        </dl>
+
+        <div class="actions">
+            <a href="{{ url_for('checkout_payment') }}" class="btn btn-primary btn-full">
+                Lanjut Pilih Metode Pembayaran &rarr;
+            </a>
+            <a href="{{ url_for('checkout_customer') }}" class="btn btn-outline btn-full">
+                &larr; Ubah Data Pelanggan
+            </a>
+        </div>
+    </aside>
+</div>
+
+{% elif step_mode == 'payment' %}
+<!-- ======================= LANGKAH 6: METODE PEMBAYARAN ======================= -->
+<div class="page-header">
+    <div>
+        <h1>Pilih Metode Pembayaran</h1>
+        <p class="muted">Pilih cara pembayaran simulasi yang ingin Anda gunakan. Tidak ada data kartu atau akun asli yang diminta.</p>
+    </div>
+</div>
+
+<form method="post" action="{{ url_for('checkout_payment') }}" class="grid-2">
+    <section class="card">
+        <h2>Pilihan Metode Pembayaran</h2>
+
+        <label class="radio-card">
+            <input type="radio" name="payment_method" value="credit_card"
+                   {% if selected_method == 'credit_card' %}checked{% endif %}>
+            <span>
+                <strong>{{ payment_labels['credit_card'] }}</strong><br>
+                <small class="muted">Batas transaksi simulasi sampai {{ card_limit | rupiah }}</small>
+            </span>
+        </label>
+
+        <label class="radio-card">
+            <input type="radio" name="payment_method" value="ewallet"
+                   {% if selected_method == 'ewallet' %}checked{% endif %}>
+            <span>
+                <strong>{{ payment_labels['ewallet'] }}</strong><br>
+                <small class="muted">Saldo simulasi tersedia {{ ewallet_balance | rupiah }}</small>
+            </span>
+        </label>
+    </section>
+
+    <aside class="card summary-card">
+        <h2>Total yang Harus Dibayar</h2>
+        <p class="detail-price">{{ order.calculate_total() | rupiah }}</p>
+        <p class="muted small-note">Pembayaran belum diproses pada tahap ini. Anda masih dapat memeriksa kembali pada langkah Konfirmasi.</p>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary btn-full">Lanjut ke Konfirmasi &rarr;</button>
+            <a href="{{ url_for('checkout_review') }}" class="btn btn-outline btn-full">&larr; Kembali ke Rincian</a>
+        </div>
+    </aside>
+</form>
+
+{% elif step_mode == 'confirm' %}
+<!-- ======================= LANGKAH 7: KONFIRMASI PEMBAYARAN ======================= -->
+<div class="page-header">
+    <div>
+        <h1>Konfirmasi Pembayaran</h1>
+        <p class="muted">Periksa sekali lagi seluruh pesanan Anda, lalu klik tombol bayar untuk menyelesaikan transaksi.</p>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Rincian Pesanan Akhir</h2>
+        <div class="info-box">
+            <p><strong>Pembeli:</strong> {{ order.customer.name }} ({{ order.customer.email }})</p>
+            <p><strong>Metode Pembayaran:</strong> {{ payment_label }}</p>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Produk</th><th>Harga</th><th>Jumlah</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in order.get_items() %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td class="nowrap">{{ item.unit_price | rupiah }}</td>
+                        <td>{{ item.quantity }} unit</td>
+                        <td class="nowrap">{{ item.get_subtotal() | rupiah }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <aside class="card summary-card">
+        <h2>Siap Membayar?</h2>
+        <dl class="totals">
+            <dt>Harga Barang</dt><dd>{{ order.calculate_subtotal() | rupiah }}</dd>
+            <dt>Pajak ({{ tax_percent }}%)</dt><dd>{{ order.get_tax() | rupiah }}</dd>
+            <dt class="grand">Total Pembayaran</dt><dd class="grand">{{ order.calculate_total() | rupiah }}</dd>
+        </dl>
+
+        <form method="post" action="{{ url_for('pay') }}" class="actions"
+              data-confirm="Konfirmasi pembayaran sebesar {{ order.calculate_total() | rupiah }} menggunakan {{ payment_label }}?">
+            <input type="hidden" name="payment_method" value="{{ payment_method }}">
+            <button type="submit" class="btn btn-primary btn-full">Konfirmasi &amp; Bayar Sekarang</button>
+            <a href="{{ url_for('checkout_payment') }}" class="btn btn-outline btn-full">&larr; Ganti Metode Pembayaran</a>
+        </form>
+    </aside>
+</div>
+{% endif %}
+{% endblock %}

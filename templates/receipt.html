@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Hasil Transaksi {{ order.order_id }}{% endblock %}
+
+{% block content %}
+{% include "_stepper.html" %}
+
+<div class="page-header">
+    <div>
+        <h1>Hasil Transaksi</h1>
+        <p class="muted">Simpan nomor pesanan Anda sebagai bukti transaksi.</p>
+    </div>
+</div>
+
+<section class="card receipt">
+    <div class="receipt-head">
+        <div>
+            <h2>Nomor Pesanan: {{ order.order_id }}</h2>
+            <p class="muted">Tanggal: {{ order.created_at }}</p>
+        </div>
+        {% if order.status == paid_status %}
+            <span class="badge badge-success badge-lg">&#10003; Pembayaran Berhasil</span>
+        {% else %}
+            <span class="badge badge-danger badge-lg">&times; Pembayaran Gagal</span>
+        {% endif %}
+    </div>
+
+    <div class="info-box">
+        <p><strong>Pelanggan:</strong> {{ order.customer.name }} ({{ order.customer.customer_id }})</p>
+        <p><strong>Metode Pembayaran:</strong> {{ order.payment_method or '-' }}</p>
+        <p><strong>Kode Referensi:</strong> {{ order.payment_reference or '-' }}</p>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Produk</th><th>Harga Satuan</th><th>Jumlah</th><th>Total Harga</th></tr>
+            </thead>
+            <tbody>
+                {% for item in order.get_items() %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td class="nowrap">{{ item.unit_price | rupiah }}</td>
+                    <td>{{ item.quantity }} unit</td>
+                    <td class="nowrap">{{ item.get_subtotal() | rupiah }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <dl class="totals">
+        <dt>Harga Barang</dt><dd>{{ order.calculate_subtotal() | rupiah }}</dd>
+        <dt>Pajak (11%)</dt><dd>{{ order.get_tax() | rupiah }}</dd>
+        <dt class="grand">Total Pembayaran</dt><dd class="grand">{{ order.calculate_total() | rupiah }}</dd>
+    </dl>
+
+    {% if order.status != paid_status %}
+        <div class="alert alert-error">
+            <span>Pembayaran gagal diproses sehingga stok barang tidak dikurangi.</span>
+        </div>
+    {% endif %}
+
+    <div class="actions">
+        <a href="{{ url_for('orders') }}" class="btn btn-outline">
+            {{ 'Kembali ke Pesanan Masuk' if current_role == 'admin' else 'Lihat Pesanan Saya' }}
+        </a>
+        {% if current_role != 'admin' %}
+            <a href="{{ url_for('products') }}" class="btn btn-primary">Belanja Lagi</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

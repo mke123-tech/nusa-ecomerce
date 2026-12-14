@@ -1,0 +1,59 @@
+{
+  "products": [
+    {
+      "product_id": "P002",
+      "name": "Mouse Wireless",
+      "category": "Aksesoris",
+      "description": "Mouse nirkabel 2.4 GHz dengan baterai tahan lama.",
+      "price": 150000.0,
+      "stock": 40
+    },
+    {
+      "product_id": "P003",
+      "name": "Keyboard Mekanik",
+      "category": "Aksesoris",
+      "description": "Keyboard mekanik dengan lampu latar.",
+      "price": 450000.0,
+      "stock": 20
+    },
+    {
+      "product_id": "P004",
+      "name": "Monitor 24 Inci",
+      "category": "Elektronik",
+      "description": "Monitor Full HD IPS 24 inci.",
+      "price": 2750000.0,
+      "stock": 8
+    },
+    {
+      "product_id": "P005",
+      "name": "Headset Gaming",
+      "category": "Audio",
+      "description": "Headset dengan mikrofon peredam bising.",
+      "price": 350000.0,
+      "stock": 15
+    },
+    {
+      "product_id": "P006",
+      "name": "Flashdisk 64 GB",
+      "category": "Penyimpanan",
+      "description": "Flashdisk USB 3.0 kapasitas 64 GB.",
+      "price": 85000.0,
+      "stock": 3
+    }
+  ],
+  "customers": [
+    {
+      "customer_id": "C001",
+      "name": "Budi Santoso",
+      "email": "budi@example.com",
+      "phone": "081234567890"
+    },
+    {
+      "customer_id": "C002",
+      "name": "Siti Rahma",
+      "email": "siti@example.com",
+      "phone": "082198765432"
+    }
+  ],
+  "orders": []
+}
