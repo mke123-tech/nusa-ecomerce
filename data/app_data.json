@@ -6,7 +6,7 @@
       "category": "Aksesoris",
       "description": "Mouse nirkabel 2.4 GHz dengan baterai tahan lama.",
       "price": 150000.0,
-      "stock": 40
+      "stock": 39
     },
     {
       "product_id": "P003",
@@ -38,7 +38,15 @@
       "category": "Penyimpanan",
       "description": "Flashdisk USB 3.0 kapasitas 64 GB.",
       "price": 85000.0,
-      "stock": 3
+      "stock": 8
+    },
+    {
+      "product_id": "P007",
+      "name": "SSD eksternal 1 TB",
+      "category": "Penyimpanan",
+      "description": "-",
+      "price": 900000.0,
+      "stock": 10
     }
   ],
   "customers": [
@@ -55,5 +63,46 @@
       "phone": "082198765432"
     }
   ],
-  "orders": []
+  "orders": [
+    {
+      "order_id": "ORD-0001",
+      "customer_id": "C001",
+      "created_at": "2026-12-14 23:28:13",
+      "status": "PAID",
+      "payment_method": "E-Wallet",
+      "payment_reference": "EW-20261214232813017",
+      "items": [
+        {
+          "product_id": "P002",
+          "product_name": "Mouse Wireless",
+          "quantity": 1,
+          "unit_price": 150000.0,
+          "subtotal": 150000.0
+        }
+      ],
+      "subtotal": 150000.0,
+      "tax": 16500.0,
+      "total": 166500.0
+    },
+    {
+      "order_id": "ORD-0002",
+      "customer_id": "C001",
+      "created_at": "2026-12-14 23:28:43",
+      "status": "FAILED",
+      "payment_method": "E-Wallet",
+      "payment_reference": "",
+      "items": [
+        {
+          "product_id": "P004",
+          "product_name": "Monitor 24 Inci",
+          "quantity": 4,
+          "unit_price": 2750000.0,
+          "subtotal": 11000000.0
+        }
+      ],
+      "subtotal": 11000000.0,
+      "tax": 1210000.0,
+      "total": 12210000.0
+    }
+  ]
 }
